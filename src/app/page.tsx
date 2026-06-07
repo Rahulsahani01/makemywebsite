@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { FEATURES, PRICING_PLANS } from '../data/portfolioData';
 import styles from './page.module.css';
 
@@ -62,7 +63,9 @@ export default function Home() {
             </p>
             
             <div className={styles.ctaGroup}>
-              <button className={styles.btnPrimary}>Get Started Free</button>
+              <Link href="/dashboard" className={styles.btnPrimary} style={{ textDecoration: 'none', display: 'inline-block', textAlign: 'center' }}>
+                Get Started Free
+              </Link>
               <button className={styles.btnSecondary}>View Demo</button>
             </div>
           </div>
@@ -168,7 +171,9 @@ export default function Home() {
             <p className="body-lg ctaSubText">
               Join 50,000+ professionals who have supercharged their careers with PortfolioAI.
             </p>
-            <button className={styles.ctaBtn}>Start Your Portfolio</button>
+            <Link href="/dashboard" className={styles.ctaBtn} style={{ textDecoration: 'none', display: 'inline-block' }}>
+            Start Your Portfolio
+          </Link>
           </div>
           
           <div className={styles.ctaBgDecoration1}></div>

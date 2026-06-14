@@ -1,57 +1,20 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { DUMMY_RESUME } from '../../data/portfolioData';
 import styles from './page.module.css';
 
-type Skill = string;
-type ExperienceEntry = typeof DUMMY_RESUME.experience[0];
-type EducationEntry = typeof DUMMY_RESUME.education[0];
+export default function UserDashboard() {
+  const [isLive, setIsLive] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
 
-export default function DashboardPage() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isDragActive, setIsDragActive] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState<string | null>(null);
-
-  const [name, setName] = useState(DUMMY_RESUME.name);
-  const [title, setTitle] = useState(DUMMY_RESUME.title);
-  const [skills, setSkills] = useState<Skill[]>(DUMMY_RESUME.skills.slice(0, 3));
-  const [newSkill, setNewSkill] = useState('');
-  const [addingSkill, setAddingSkill] = useState(false);
-  const [experience] = useState<ExperienceEntry[]>(DUMMY_RESUME.experience);
-  const [education, setEducation] = useState<EducationEntry[]>(DUMMY_RESUME.education);
-
-  /* ── Drop Zone handlers ─────────────────────────────────── */
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(true);
+  const handlePublish = () => {
+    setIsLive(true);
+    setToastMessage('🎉 Congratulations! Your portfolio is now live at portfolio.ai/rahul!');
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 5000);
   };
-  const handleDragLeave = () => setIsDragActive(false);
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(false);
-    const file = e.dataTransfer.files[0];
-    if (file) setUploadedFile(file.name);
-  };
-  const handleBrowse = () => fileInputRef.current?.click();
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) setUploadedFile(file.name);
-  };
-
-  /* ── Skills ─────────────────────────────────────────────── */
-  const removeSkill = (s: string) => setSkills(skills.filter(x => x !== s));
-  const commitSkill = () => {
-    const trimmed = newSkill.trim();
-    if (trimmed && !skills.includes(trimmed)) setSkills([...skills, trimmed]);
-    setNewSkill('');
-    setAddingSkill(false);
-  };
-
-  /* ── Education ──────────────────────────────────────────── */
-  const removeEducation = (i: number) =>
-    setEducation(education.filter((_, idx) => idx !== i));
 
   return (
     <div className={styles.shell}>
@@ -64,8 +27,8 @@ export default function DashboardPage() {
 
         <nav className={styles.sidebarNav}>
           {[
-            { icon: 'description', label: 'My Resume', active: true, href: '/dashboard' },
-            { icon: 'dashboard', label: 'Dashboard', active: false, href: '#' },
+            { icon: 'dashboard', label: 'Dashboard', active: true, href: '/dashboard' },
+            { icon: 'description', label: 'My Resume', active: false, href: '/dashboard/resume' },
             { icon: 'web_stories', label: 'Templates', active: false, href: '/dashboard/templates' },
             { icon: 'language', label: 'My Site', active: false, href: '#' },
             { icon: 'settings', label: 'Settings', active: false, href: '#' },
@@ -81,31 +44,36 @@ export default function DashboardPage() {
           ))}
         </nav>
 
+        <div className={styles.createBtnWrapper}>
+          <button className={styles.createBtn} onClick={handlePublish}>
+            Create New Site
+          </button>
+        </div>
+
         <div className={styles.sidebarFooter}>
-          {[
-            { icon: 'help', label: 'Help Center' },
-            { icon: 'logout', label: 'Logout' },
-          ].map(({ icon, label }) => (
-            <a key={label} href="#" className={styles.navItem}>
-              <span className={`material-symbols-outlined ${styles.navIcon}`}>{icon}</span>
-              <span>{label}</span>
-            </a>
-          ))}
+          <a href="#" className={styles.navItem}>
+            <span className={`material-symbols-outlined ${styles.navIcon}`}>help</span>
+            <span>Help Center</span>
+          </a>
+          <a href="#" className={`${styles.navItem} ${styles.logoutItem}`}>
+            <span className={`material-symbols-outlined ${styles.navIcon}`}>logout</span>
+            <span>Logout</span>
+          </a>
         </div>
       </aside>
 
-      {/* ── Main ─────────────────────────────────────────── */}
+      {/* ── Main Area ─────────────────────────────────────── */}
       <main className={styles.mainArea}>
-        {/* Top Bar */}
+        {/* Top App Bar */}
         <header className={styles.topBar}>
-          <h2 className={styles.topBarTitle}>Resume Review</h2>
+          <h2 className={styles.topBarTitle}>Dashboard</h2>
           <div className={styles.topBarActions}>
             <div className={styles.searchWrapper}>
               <span className={`material-symbols-outlined ${styles.searchIcon}`}>search</span>
               <input
                 className={styles.searchInput}
                 type="text"
-                placeholder="Search components..."
+                placeholder="Search templates..."
               />
             </div>
             <button className={styles.iconBtn}>
@@ -117,215 +85,162 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        {/* Content Canvas */}
+        {/* Dashboard Grid Content */}
         <div className={styles.canvas}>
+          {/* Onboarding Progress Card */}
+          <section className={styles.onboardingCard}>
+            <div style={{ position: 'relative', zIndex: 10 }}>
+              <span className={styles.onboardingBadge}>ONBOARDING PROGRESS</span>
+              <h3 className={styles.onboardingTitle}>Current Step: Pick a template</h3>
+              <p className={styles.onboardingDesc}>
+                Your resume has been successfully uploaded and parsed. Choose a high-conversion design to bring your portfolio to life.
+              </p>
+            </div>
+            <div style={{ position: 'relative', zIndex: 10 }}>
+              <Link href="/dashboard/templates" className={styles.onboardingBtn} style={{ textDecoration: 'none', display: 'inline-block' }}>
+                Browse Templates
+              </Link>
+            </div>
+            <div className={styles.onboardingDecor} />
+          </section>
 
-          {/* ── Drop Zone ─────────────────────────────────── */}
-          <section>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,.docx"
-              style={{ display: 'none' }}
-              onChange={handleFileChange}
-            />
+          {/* Toast Notification */}
+          {showToast && (
             <div
-              className={`${styles.dropZone} ${isDragActive ? styles.dropZoneActive : ''}`}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={handleBrowse}
-              role="button"
-              tabIndex={0}
-              onKeyDown={e => e.key === 'Enter' && handleBrowse()}
+              style={{
+                backgroundColor: '#10b981',
+                color: 'white',
+                padding: '16px 24px',
+                borderRadius: '8px',
+                marginBottom: '24px',
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                boxShadow: '0 10px 15px -3px rgba(16, 185, 129, 0.2)',
+                animation: 'slideIn 0.3s ease',
+              }}
             >
-              <div className={styles.dropZoneIcon}>
-                <span className="material-symbols-outlined">upload_file</span>
-              </div>
-              {uploadedFile ? (
-                <>
-                  <p className={styles.dropZoneTitle}>✓ {uploadedFile}</p>
-                  <p className={styles.dropZoneSub}>Click to replace file</p>
-                </>
-              ) : (
-                <>
-                  <p className={styles.dropZoneTitle}>Drop your PDF or DOCX here</p>
-                  <p className={styles.dropZoneSub}>or click to browse from your computer (Max 10MB)</p>
-                </>
-              )}
+              <span className="material-symbols-outlined">check_circle</span>
+              <span>{toastMessage}</span>
             </div>
-          </section>
+          )}
 
-          {/* ── Data Review Grid ───────────────────────────── */}
-          <section className={styles.reviewGrid}>
-
-            {/* Left Column */}
-            <div className={styles.leftCol}>
-
-              {/* Personal Info */}
-              <div className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <span className={`material-symbols-outlined ${styles.cardIcon}`}>person</span>
-                  <h3 className={styles.cardTitle}>Personal Information</h3>
+          {/* Grid Layout for Cards */}
+          <div className={styles.statusGrid}>
+            {/* Resume Card */}
+            <div className={styles.statusCard}>
+              <div className={styles.cardTop}>
+                <div className={styles.cardIcon}>
+                  <span className={`material-symbols-outlined ${styles.cardIconSpan}`}>description</span>
                 </div>
-                <div className={styles.fieldGroup}>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Full Name</label>
-                    <input
-                      className={styles.input}
-                      type="text"
-                      value={name}
-                      onChange={e => setName(e.target.value)}
-                    />
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Professional Title</label>
-                    <input
-                      className={styles.input}
-                      type="text"
-                      value={title}
-                      onChange={e => setTitle(e.target.value)}
-                    />
-                  </div>
-                </div>
+                <span className={styles.badgeParsed}>Parsed</span>
               </div>
-
-              {/* Education */}
-              <div className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <span className={`material-symbols-outlined ${styles.cardIcon}`}>school</span>
-                  <h3 className={styles.cardTitle}>Education</h3>
-                </div>
-                {education.map((edu, i) => (
-                  <div key={i} className={styles.eduEntry}>
-                    <div>
-                      <p className={styles.eduName}>{edu.institution}</p>
-                      <p className={styles.eduDegree}>{edu.degree}</p>
-                    </div>
-                    <button
-                      className={styles.deleteBtn}
-                      onClick={() => removeEducation(i)}
-                      title="Remove education"
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>delete</span>
-                    </button>
-                  </div>
-                ))}
-                <button className={styles.addDashedBtn}>+ ADD EDUCATION</button>
+              <h4 className={styles.cardTitle}>resume_v1.pdf</h4>
+              <p className={styles.cardDesc}>Uploaded on Oct 24, 2023 • 2.4 MB</p>
+              <div className={styles.cardActions}>
+                <Link href="/dashboard/resume" className={styles.cardLinkBtn}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>visibility</span>
+                  View Details
+                </Link>
+                <Link href="/dashboard/resume" className={styles.cardTextBtn}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>edit</span>
+                  Edit Info
+                </Link>
               </div>
-
-              {/* Skills */}
-              <div className={styles.card}>
-                <div className={styles.cardHeader}>
-                  <span className={`material-symbols-outlined ${styles.cardIcon}`}>bolt</span>
-                  <h3 className={styles.cardTitle}>Skills</h3>
-                </div>
-                <div className={styles.skillsWrap}>
-                  {skills.map(s => (
-                    <span key={s} className={styles.skillChip}>
-                      {s}
-                      <button className={styles.skillClose} onClick={() => removeSkill(s)}>
-                        <span className="material-symbols-outlined">close</span>
-                      </button>
-                    </span>
-                  ))}
-                  {addingSkill ? (
-                    <input
-                      className={styles.input}
-                      style={{ width: '120px', padding: '4px 10px', fontSize: '12px' }}
-                      autoFocus
-                      value={newSkill}
-                      onChange={e => setNewSkill(e.target.value)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter') commitSkill();
-                        if (e.key === 'Escape') { setAddingSkill(false); setNewSkill(''); }
-                      }}
-                      onBlur={commitSkill}
-                      placeholder="Type & Enter"
-                    />
-                  ) : (
-                    <button className={styles.addSkillBtn} onClick={() => setAddingSkill(true)}>
-                      + Add Skill
-                    </button>
-                  )}
-                </div>
-              </div>
-
             </div>
 
-            {/* Right Column – Experience */}
-            <div className={styles.rightCol}>
-              <div className={`${styles.card} ${styles.expCard}`}>
-                <div className={styles.cardHeaderRight}>
-                  <div className={styles.cardHeader} style={{ margin: 0 }}>
-                    <span className={`material-symbols-outlined ${styles.cardIcon}`}>work</span>
-                    <h3 className={styles.cardTitle}>Experience</h3>
-                  </div>
-                  <button className={styles.addExpBtn}>
-                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>add_circle</span>
-                    ADD EXPERIENCE
+            {/* Site Status Card */}
+            <div className={styles.statusCard}>
+              <div className={styles.cardTop}>
+                <div className={styles.cardIcon}>
+                  <span className={`material-symbols-outlined ${styles.cardIconSpan}`}>language</span>
+                </div>
+                <span className={isLive ? styles.badgeParsed : styles.badgeDraft}>
+                  {isLive ? 'Live' : 'Draft'}
+                </span>
+              </div>
+              <h4 className={styles.cardTitle}>portfolio.ai/rahul</h4>
+              <p className={styles.cardDesc}>
+                {isLive ? 'Publicly accessible to everyone.' : 'Not yet visible to the public.'}
+              </p>
+              <div className={styles.cardActions}>
+                <a
+                  href="#"
+                  className={styles.primarySiteBtn}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isLive) {
+                      alert('Opening live portfolio preview!');
+                    } else {
+                      handlePublish();
+                    }
+                  }}
+                >
+                  {isLive ? 'View Site' : 'Publish Site'}
+                </a>
+                {!isLive && (
+                  <button className={styles.cardTextBtn} onClick={handlePublish}>
+                    <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>rocket_launch</span>
+                    Go Live
                   </button>
-                </div>
-
-                {experience.map((exp, i) => (
-                  <div
-                    key={i}
-                    className={`${styles.expEntry} ${i > 0 ? styles.expEntrySecondary : ''}`}
-                  >
-                    {/* hover actions */}
-                    <div className={styles.expEntryActions}>
-                      <button className={styles.expActionBtn}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>edit</span>
-                      </button>
-                      <button className={`${styles.expActionBtn} ${styles.expActionBtnDanger}`}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>delete</span>
-                      </button>
-                    </div>
-
-                    <div className={styles.expContent}>
-                      <div className={styles.expLogo}>
-                        <span className="material-symbols-outlined">business</span>
-                      </div>
-                      <div className={styles.expDetails}>
-                        <div className={styles.expTop}>
-                          <h4 className={styles.expTitle}>{exp.company} – {exp.role}</h4>
-                          {i === 0 && <span className={styles.badgePublished}>Published</span>}
-                        </div>
-                        <p className={styles.expMeta}>{exp.duration}</p>
-                        <p className={styles.expDesc}>{exp.description}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                )}
               </div>
-            </div>
-
-          </section>
-
-          {/* ── Action Bar ────────────────────────────────── */}
-          <div className={styles.actionBar}>
-            <Link href="/" className={styles.backBtn} style={{ textDecoration: 'none' }}>
-              <span className="material-symbols-outlined">arrow_back</span>
-              BACK TO DASHBOARD
-            </Link>
-            <div className={styles.actionBarRight}>
-              <button className={styles.discardBtn}>DISCARD CHANGES</button>
-              <button className={styles.saveBtn}>
-                Save &amp; Continue
-                <span className="material-symbols-outlined">arrow_forward</span>
-              </button>
             </div>
           </div>
 
-        </div>{/* /canvas */}
+          {/* Quick Actions */}
+          <section>
+            <h3 className={styles.quickActionsTitle}>Quick Actions</h3>
+            <div className={styles.quickActionsGrid}>
+              <Link href="/dashboard/resume" className={styles.quickActionBtn}>
+                <span className={`material-symbols-outlined ${styles.quickActionIcon}`}>upload_file</span>
+                <span className={styles.quickActionLabel}>Upload New Resume</span>
+              </Link>
+              <Link href="/dashboard/templates" className={styles.quickActionBtn}>
+                <span className={`material-symbols-outlined ${styles.quickActionIcon}`}>palette</span>
+                <span className={styles.quickActionLabel}>Change Template</span>
+              </Link>
+              <button className={styles.quickActionBtn} onClick={handlePublish}>
+                <span className={`material-symbols-outlined ${styles.quickActionIcon}`}>publish</span>
+                <span className={styles.quickActionLabel}>Publish Site</span>
+              </button>
+            </div>
+          </section>
 
-        {/* ── Footer ─────────────────────────────────────── */}
+          {/* Bento Grid */}
+          <section className={styles.bentoGrid}>
+            {/* Live Mobile Preview */}
+            <div className={styles.bentoColSpan2}>
+              <h3 className={styles.bentoTitle}>Live Preview (Mobile)</h3>
+              <div className={styles.previewArea}>
+                <div className={styles.phoneFrame}>
+                  <img
+                    src="/portfolio-mobile-preview.png"
+                    alt="Portfolio Mobile Preview"
+                    className={styles.phoneImage}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Site Visitors Circular Analytics */}
+            <div className={styles.bentoCard}>
+              <h3 className={styles.bentoTitle}>Site Visitors</h3>
+              <div className={styles.analyticsArea}>
+                <div className={styles.spinner} />
+                <p className={styles.analyticsDesc}>
+                  Publish your site to start tracking analytics and visitor engagement.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Footer */}
         <footer className={styles.footer}>
           <div className={styles.footerInner}>
-            <div className={styles.footerBrand}>
-              <span className={styles.footerBrandName}>PortfolioAI</span>
-              <span className={styles.footerCopy}>© {new Date().getFullYear()} PortfolioAI. All rights reserved.</span>
-            </div>
+            <p className={styles.footerCopy}>© {new Date().getFullYear()} PortfolioAI. All rights reserved.</p>
             <div className={styles.footerLinks}>
               <a href="#" className={styles.footerLink}>Privacy Policy</a>
               <a href="#" className={styles.footerLink}>Terms of Service</a>
@@ -334,14 +249,6 @@ export default function DashboardPage() {
           </div>
         </footer>
       </main>
-
-      {/* ── Sticky Progress Dots ───────────────────────────── */}
-      <div className={styles.progressDots}>
-        <div className={`${styles.dot} ${styles.dotSmall} ${styles.dotActive}`} />
-        <div className={`${styles.dot} ${styles.dotActive}`} style={{ width: '32px' }} />
-        <div className={`${styles.dot} ${styles.dotSmall}`} />
-        <div className={`${styles.dot} ${styles.dotSmall}`} />
-      </div>
     </div>
   );
 }

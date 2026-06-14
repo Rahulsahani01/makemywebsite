@@ -58,14 +58,14 @@ export default function TemplatesPage() {
         </div>
 
         <nav className={styles.sidebarNav}>
-          <Link href="/dashboard" className={styles.navItem}>
+          <Link href="/dashboard/resume" className={styles.navItem}>
             <span className={`material-symbols-outlined ${styles.navIcon}`}>description</span>
             <span>My Resume</span>
           </Link>
-          <a href="#" className={styles.navItem}>
+          <Link href="/dashboard" className={styles.navItem}>
             <span className={`material-symbols-outlined ${styles.navIcon}`}>dashboard</span>
             <span>Dashboard</span>
-          </a>
+          </Link>
           <Link href="/dashboard/templates" className={`${styles.navItem} ${styles.navItemActive}`}>
             <span className={`material-symbols-outlined ${styles.navIcon}`}>web_stories</span>
             <span>Templates</span>

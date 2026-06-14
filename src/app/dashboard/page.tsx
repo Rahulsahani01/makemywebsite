@@ -64,20 +64,20 @@ export default function DashboardPage() {
 
         <nav className={styles.sidebarNav}>
           {[
-            { icon: 'description', label: 'My Resume', active: true },
-            { icon: 'dashboard', label: 'Dashboard', active: false },
-            { icon: 'web_stories', label: 'Templates', active: false },
-            { icon: 'language', label: 'My Site', active: false },
-            { icon: 'settings', label: 'Settings', active: false },
-          ].map(({ icon, label, active }) => (
-            <a
+            { icon: 'description', label: 'My Resume', active: true, href: '/dashboard' },
+            { icon: 'dashboard', label: 'Dashboard', active: false, href: '#' },
+            { icon: 'web_stories', label: 'Templates', active: false, href: '/dashboard/templates' },
+            { icon: 'language', label: 'My Site', active: false, href: '#' },
+            { icon: 'settings', label: 'Settings', active: false, href: '#' },
+          ].map(({ icon, label, active, href }) => (
+            <Link
               key={label}
-              href="#"
+              href={href}
               className={`${styles.navItem} ${active ? styles.navItemActive : ''}`}
             >
               <span className={`material-symbols-outlined ${styles.navIcon}`}>{icon}</span>
               <span>{label}</span>
-            </a>
+            </Link>
           ))}
         </nav>
 

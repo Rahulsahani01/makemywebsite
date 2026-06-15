@@ -30,7 +30,7 @@ export default function UserDashboard() {
             { icon: 'dashboard', label: 'Dashboard', active: true, href: '/dashboard' },
             { icon: 'description', label: 'My Resume', active: false, href: '/dashboard/resume' },
             { icon: 'web_stories', label: 'Templates', active: false, href: '/dashboard/templates' },
-            { icon: 'language', label: 'My Site', active: false, href: '#' },
+            { icon: 'language', label: 'My Site', active: false, href: '/dashboard/my-site' },
             { icon: 'settings', label: 'Settings', active: false, href: '#' },
           ].map(({ icon, label, active, href }) => (
             <Link
